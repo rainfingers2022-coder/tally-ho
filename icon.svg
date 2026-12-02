@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <defs>
+    <linearGradient id="bg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="1024">
+      <stop offset="0" stop-color="#FF7B57"/>
+      <stop offset="1" stop-color="#EB5232"/>
+    </linearGradient>
+    <radialGradient id="glow" gradientUnits="userSpaceOnUse" cx="300" cy="180" r="780">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <g id="bars">
+      <rect x="290" y="318" width="74" height="388" rx="37"/>
+      <rect x="414" y="318" width="74" height="388" rx="37"/>
+      <rect x="538" y="318" width="74" height="388" rx="37"/>
+      <rect x="662" y="318" width="74" height="388" rx="37"/>
+    </g>
+    <rect id="strike" x="196" y="475" width="632" height="74" rx="37" transform="rotate(-24 512 512)"/>
+  <mask id="cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024"><rect width="1024" height="1024" fill="#fff"/><use href="#strike" fill="#000" stroke="#000" stroke-width="22"/></mask>
+    </defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <rect width="1024" height="1024" fill="url(#glow)"/>
+  <g transform="translate(512 512) scale(1.12) translate(-512 -512)">
+    <g fill="#C93F22" transform="translate(15 19)"><use href="#bars"/><use href="#strike"/></g>
+    <use href="#bars" fill="#FFF6EC" mask="url(#cut)"/>
+    <use href="#strike" fill="#FFF6EC"/>
+  </g>
+</svg>
