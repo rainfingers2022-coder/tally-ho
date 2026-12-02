@@ -308,7 +308,8 @@ $('#pickChip').onclick=e=>{ const d=$('#fDate'); d.max=todayIso(); if(e.target!=
 
 function cleanAmt(v){ if(!v.includes('.') && /,\d{1,2}$/.test(v)) v=v.replace(/,(\d{1,2})$/,'.$1'); v=v.replace(/[^0-9.]/g,''); const p=v.split('.'); if(p.length>2) v=p[0]+'.'+p.slice(1).join(''); const [a,b]=v.split('.'); return b!==undefined? a+'.'+b.slice(0,2) : a; }
 function validate(){ const n=parseFloat($('#fAmt').value); $('#saveBtn').disabled = !(n>0 && n<=100000) || !$('#fWhat').value.trim(); }
-function sizeAmt(){ const el=$('#fAmt'); el.style.width=Math.max(4.2,el.value.length+0.6)+'ch'; el.style.fontSize=el.value.length>7?'44px':''; }
+function sizeAmt(){ const el=$('#fAmt'); const big=el.value.length>7; el.style.fontSize=big?'44px':''; const fs=big?44:56; const c=sizeAmt.c||(sizeAmt.c=document.createElement('canvas').getContext('2d')); c.font='800 '+fs+'px "Bricolage Grotesque", system-ui, sans-serif'; el.style.width=Math.ceil(c.measureText(el.value||el.placeholder).width+fs*0.15)+'px'; }
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ try{ sizeAmt(); }catch(x){} });
 $('#fAmt').oninput=e=>{ e.target.value=cleanAmt(e.target.value); sizeAmt(); validate(); };
 $('#fAmt').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#fWhat').focus(); } };
 $('#fWhat').oninput=validate;
