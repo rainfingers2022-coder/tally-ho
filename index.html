@@ -95,7 +95,10 @@ h2 span{font-family:var(--f-body);font-weight:600;color:var(--ink-2);font-size:v
 
 .amount-in{display:flex;align-items:center;justify-content:center;gap:2px;margin:var(--s4) 0 var(--s5);font-family:var(--f-display);font-weight:800}
 .amount-in .cur{font-size:40px;color:var(--ink-3)}
-.amount-in input{border:0;outline:0;background:none;font-family:var(--f-display);font-weight:800;font-size:56px;width:6.2ch;text-align:left;letter-spacing:-.02em;caret-color:var(--coral);font-variant-numeric:tabular-nums}
+.amount-in{position:relative}
+.amount-in input,.amt-mirror{font-family:var(--f-display);font-weight:800;font-size:56px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.amount-in input{-webkit-appearance:none;appearance:none;border:0;outline:0;background:none;padding:0;margin:0;width:4.6ch;text-align:left;caret-color:var(--coral);border-radius:0}
+.amt-mirror{position:absolute;left:0;top:0;visibility:hidden;white-space:pre;pointer-events:none}
 .amount-in input::placeholder{color:var(--ink-3)}
 .field{margin-bottom:var(--s4)}
 .field label{display:block;font-weight:600;font-size:var(--t-sm);color:var(--ink-2);margin-bottom:var(--s2)}
@@ -174,7 +177,7 @@ h2 span{font-family:var(--f-body);font-weight:600;color:var(--ink-2);font-size:v
 <div class="sheet" id="addSheet" role="dialog" aria-modal="true" aria-labelledby="addTitle">
   <div class="grab"></div>
   <div class="sheet-h"><h3 id="addTitle">Add a spend</h3><button class="close" data-close aria-label="Close"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-  <div class="amount-in"><span class="cur">£</span><input id="fAmt" inputmode="decimal" enterkeyhint="next" maxlength="9" placeholder="0.00" autocomplete="off" aria-label="Amount"></div>
+  <div class="amount-in"><span class="cur">£</span><input id="fAmt" inputmode="decimal" enterkeyhint="next" maxlength="9" placeholder="0.00" autocomplete="off" aria-label="Amount"><span class="amt-mirror" id="amtMirror" aria-hidden="true"></span></div>
   <div class="field"><label for="fWhat">What was it?</label><input id="fWhat" maxlength="120" placeholder="e.g. Bathroom suite" autocomplete="off" autocapitalize="sentences" enterkeyhint="next"></div>
   <div class="field"><label for="fWhere">Where from?</label><input id="fWhere" maxlength="80" placeholder="e.g. B&amp;Q" autocomplete="off" autocapitalize="words" enterkeyhint="done"><div class="chips" id="shopChips"></div></div>
   <div class="field"><label>When?</label>
@@ -308,8 +311,8 @@ $('#pickChip').onclick=e=>{ const d=$('#fDate'); d.max=todayIso(); if(e.target!=
 
 function cleanAmt(v){ if(!v.includes('.') && /,\d{1,2}$/.test(v)) v=v.replace(/,(\d{1,2})$/,'.$1'); v=v.replace(/[^0-9.]/g,''); const p=v.split('.'); if(p.length>2) v=p[0]+'.'+p.slice(1).join(''); const [a,b]=v.split('.'); return b!==undefined? a+'.'+b.slice(0,2) : a; }
 function validate(){ const n=parseFloat($('#fAmt').value); $('#saveBtn').disabled = !(n>0 && n<=100000) || !$('#fWhat').value.trim(); }
-function sizeAmt(){ const el=$('#fAmt'); const big=el.value.length>7; el.style.fontSize=big?'44px':''; const fs=big?44:56; const c=sizeAmt.c||(sizeAmt.c=document.createElement('canvas').getContext('2d')); c.font='800 '+fs+'px "Bricolage Grotesque", system-ui, sans-serif'; el.style.width=Math.ceil(c.measureText(el.value||el.placeholder).width+fs*0.15)+'px'; }
-if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ try{ sizeAmt(); }catch(x){} });
+function sizeAmt(){ const el=$('#fAmt'), m=$('#amtMirror'); const big=el.value.length>7; el.style.fontSize=m.style.fontSize=big?'44px':''; m.textContent=el.value||el.placeholder; el.style.width=Math.ceil(m.getBoundingClientRect().width+4)+'px'; }
+if(document.fonts){ document.fonts.addEventListener && document.fonts.addEventListener('loadingdone',()=>{ try{ sizeAmt(); }catch(x){} }); document.fonts.ready.then(()=>{ try{ sizeAmt(); }catch(x){} }); }
 $('#fAmt').oninput=e=>{ e.target.value=cleanAmt(e.target.value); sizeAmt(); validate(); };
 $('#fAmt').onkeydown=e=>{ if(e.key==='Enter'){ e.preventDefault(); $('#fWhat').focus(); } };
 $('#fWhat').oninput=validate;
@@ -328,7 +331,7 @@ function openAdd(item){
   $('#fAmt').value=item?Number(item.amount).toFixed(2):'';
   $('#fWhat').value=item?item.what:''; $('#fWhere').value=item?item.where:'';
   setDate(item?item.date:todayIso()); $('#fDate').value=''; sizeAmt(); shopChips(); validate(); saving=false;
-  open($('#addSheet'));
+  open($('#addSheet')); requestAnimationFrame(sizeAmt);
   if(!item) setTimeout(()=>$('#fAmt').focus(),320);
 }
 $('#addBtn').onclick=()=>openAdd();
